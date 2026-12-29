@@ -13,17 +13,19 @@
   <canvas id="ecg" role="img" aria-labelledby="count"></canvas>
   <div id="play"><button type="button" id="go">멈추기</button><label>때<input id="t" type="range" min="10" max="60" step="0.1" value="16"></label><output id="lcd"></output></div>
   <p id="count"></p>
+  <div id="more"><div><span>잡음 섞기</span><div id="noise" role="group" aria-label="잡음 섞기"><button type="button" data-n="0">없음</button><button type="button" data-n="12">조금</button><button type="button" data-n="6">많이</button><button type="button" data-n="0.01">아주 많이</button></div></div><div><span>바로 고르기</span><div id="pre" role="group" aria-label="바로 고르기"><button type="button" data-p="180_8">111바이트</button><button type="button" data-p="30_8">45바이트</button><button type="button" data-p="tiny">배열 없이 24바이트</button></div></div></div>
+  <details id="own"><summary>내 심전도 파일로 해 보기</summary><p>숫자만 한 줄에 하나씩, 또는 "초, mV"로 적힌 csv나 txt 파일을 읽습니다. 파일은 이 화면 안에서만 쓰고 어디로도 보내지 않습니다.</p><label for="hz">1초에 잰 횟수(시간 칸이 없을 때)<input id="hz" type="number" min="50" max="10000" value="1000"></label><input id="file" type="file" accept=".csv,.txt" aria-label="심전도 파일"></details>
 </section>
 <main>
   <section><h2 id="memh"></h2><canvas id="mem" role="img" aria-labelledby="memh"></canvas><p id="memp"></p></section>
-  <section><h2>덜 재면 얼마나 틀리나</h2><p>박동 100개에 놓치거나 헛찾은 수입니다. 칸을 누르면 위 파형에 바로 써 봅니다.</p><table id="tab"></table></section>
+  <section><h2>덜 재면 얼마나 틀리나</h2><p>박동 100개에 놓치거나 헛찾은 수입니다. 칸을 누르면 위 파형에 바로 써 봅니다.</p><button type="button" id="amp" aria-pressed="false">신호를 3배 키워 재기</button><table id="tab"></table></section>
 </main>
 <footer>
   <h2>어떻게 찾나요</h2>
   <p>칩은 지난 0.1초쯤의 신호만 기억합니다. 짧은 평균에서 긴 평균을 빼면 느린 흔들림과 완만한 물결이 사라지고 뾰족한 박동만 남습니다. 이 세기를 0.17초 동안 더해 언덕을 만들고, 언덕이 문턱을 넘으면 박동으로 봅니다. 문턱은 지난 박동과 잡음의 높이를 따라 스스로 바뀝니다. 소수는 쓰지 않습니다.</p>
-  <ul><li>우노의 메모리는 2,048바이트입니다. 표의 바이트는 박동 찾기에 쓰는 몫이고, PC와 주고받기나 LCD에 쓰는 몫은 뺀 것입니다.</li><li>표의 오류율은 설정을 고를 때 쓰지 않은 기록 26개(박동 58,314번)에서 쟀습니다. 전문가 표시와 0.15초 안에 있으면 맞은 것으로 셌습니다.</li><li>덜 자주 재면 박동의 수는 맞아도 시각이 거칠어집니다. 박동 사이의 미세한 변화를 보는 데에는 맞지 않습니다.</li><li id="todo">같은 코드를 PC에서 돌린 결과입니다. 실제 우노에서 걸리는 시간과 남는 메모리는 아직 재지 않았습니다.</li><li>배우기 위한 페이지입니다. 진단에 쓸 수 없습니다.</li></ul>
+  <ul><li>우노의 메모리는 2,048바이트입니다. 표의 바이트는 박동 찾기에 쓰는 몫이고, PC와 주고받기나 LCD에 쓰는 몫은 뺀 것입니다.</li><li>표의 오류율은 설정을 고를 때 쓰지 않은 기록 26개(박동 58,314번)에서 쟀습니다. 전문가 표시와 0.15초 안에 있으면 맞은 것으로 셌습니다.</li><li>덜 자주 재면 박동의 수는 맞아도 시각이 거칠어집니다. 1초에 30번이면 박동 사이의 변화(RMSSD)가 실제보다 12밀리초쯤 크게 나옵니다. 360번이어도 3밀리초쯤 큽니다.</li><li>기본 설정에서 놓친 46번 가운데 보통 박동이 20번, 심실에서 이르게 뛴 박동이 11번입니다. 이른 심방 박동 가운데 모양이 바뀐 것은 50번 중 6번을 놓쳐 비율이 가장 높습니다.</li><li>심전도는 작은 신호라, 재기 전에 3배 키우면 16눈금에서도 오류율이 18%에서 1%로 줄어듭니다. 더 키우면 큰 박동이 잘려 다시 나빠집니다.</li><li>배열 없이 하는 방식은 지난 신호를 하나도 적어 두지 않고 값 몇 개만 고쳐 갑니다. 오류율은 0.65%로 조금 높습니다. 전극이 움직인 잡음에서는 헛찾음이 오히려 적고, 근육 잡음에서는 더 많습니다.</li><li id="todo">같은 코드를 PC에서 돌린 결과입니다. 실제 우노에서 걸리는 시간과 남는 메모리는 아직 재지 않았습니다.</li><li>배우기 위한 페이지입니다. 진단에 쓸 수 없습니다.</li></ul>
   <h2>우노에 넣는 코드</h2><div id="code"></div>
-  <p>심전도: <a href="https://doi.org/10.13026/C2F305">MIT-BIH 부정맥 데이터베이스</a> (Moody, Mark, 2001. PhysioNet), <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a></p>
+  <p>심전도: <a href="https://doi.org/10.13026/C2F305">MIT-BIH 부정맥 데이터베이스</a> (Moody, Mark, 2001. PhysioNet), <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>. 잡음: <a href="https://doi.org/10.13026/C2HS3T">MIT-BIH 잡음 시험 자료</a> (Moody 외, 1984. PhysioNet), ODC-By 1.0</p>
 </footer>
 <script src="data.js"></script><script src="code.js"></script><script src="beat.js"></script><script src="app.js"></script>
 </body>

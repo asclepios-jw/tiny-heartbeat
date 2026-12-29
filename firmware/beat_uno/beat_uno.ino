@@ -2,6 +2,7 @@
 // 주고받기(115200bps): PC가 0~254 한 바이트를 보내면 0(없음) 또는 1+몇 점 전(박동)을 돌려준다. 255를 보내면 잰 값 5개(16비트씩)를 돌려주고 처음부터 다시 한다
 #define BEAT_K 2      // 360Hz를 2로 나눈 180Hz. 1, 2, 3, 4, 6, 8, 12
 #define BEAT_BITS 8   // 8비트 이하
+// #define BEAT_TINY  // 배열 없이 24바이트로 하는 방식. 앞의 // 를 지우고 BEAT_K를 3으로 바꾼다
 // #define USE_LCD    // LCD 1602를 이을 때 앞의 // 를 지운다
 #include "beat.h"
 #ifdef USE_LCD

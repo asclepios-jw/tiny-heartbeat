@@ -18,11 +18,23 @@
 #ifndef MS_WIN
 #define MS_WIN 170
 #endif
+#if defined(BEAT_TINY) && !defined(THR_Q)
+#define THR_Q 10
+#endif
 #ifndef THR_Q
 #define THR_Q 7          // 문턱 = 잡음 + (박동 - 잡음) × THR_Q/16
 #endif
+#if defined(BEAT_TINY) && !defined(MS_DELAY)
+#define MS_DELAY 31
+#endif
 #ifndef MS_DELAY
 #define MS_DELAY 117     // 찾은 때에서 빼는 고정 지연. 튜닝용 기록에서 맞췄다
+#endif
+#ifndef T_SLOW
+#define T_SLOW 1
+#endif
+#ifndef T_HILL
+#define T_HILL 3
 #endif
 #define BEAT_FS (360 / BEAT_K)
 #define MS(t) ((uint16_t)(((uint32_t)(t) * BEAT_FS + 500) / 1000))
@@ -34,10 +46,15 @@ typedef uint8_t raw_t;
 typedef uint16_t raw_t;
 #endif
 typedef struct __attribute__((packed)) {
+#ifdef BEAT_TINY
+  uint16_t slow, hill;
+#else
   raw_t x[N_L];          // 지난 신호. 천천히 변하는 바탕을 빼는 데 쓴다
   uint16_t w[N_W];       // 지난 세기. 더해서 언덕 하나로 만든다
-  uint32_t sum_l, sum_w; uint16_t sum_s, n;  // 더한 값, 시작한 뒤 지난 점(가득 차면 멈춤)
+  uint32_t sum_l, sum_w; uint16_t sum_s;  // 더한 값
   uint8_t i, j;
+#endif
+  uint16_t n;                    // 시작한 뒤 지난 점(가득 차면 멈춤)
   uint16_t top, since_top;       // 지금 오르는 언덕의 꼭대기와 그 뒤로 지난 점
   uint16_t spk, npk;             // 박동과 잡음의 보통 높이
   uint16_t since, rr, last;      // 지난 박동 뒤로 지난 점, 박동 사이의 평균(×8), 지난 박동의 높이
@@ -51,6 +68,11 @@ static uint16_t beat_take(beat_t *b, uint16_t height, uint16_t ago) {  // 박동
 }
 // 한 점을 넣는다. 박동을 찾으면 1 + (몇 점 전이었는지), 아니면 0
 static uint16_t beat_push(beat_t *b, uint16_t q) {
+  uint16_t m;
+#ifdef BEAT_TINY  // 배열 없이: 지금 값에서 느리게 따라가는 값을 빼고, 그 크기를 다시 천천히 따라간다. 모두 16배로 적는다
+  { const uint16_t u = (uint16_t)(q << (11 - BEAT_BITS)) << 4; if (b->n == 0) b->slow = u;
+    b->slow += ((int32_t)u - b->slow) >> T_SLOW; int32_t y = (int32_t)u - b->slow; if (y < 0) y = -y; b->hill += (y - (int32_t)b->hill) >> T_HILL; m = b->hill; }
+#else
   uint8_t i = b->i; const uint16_t old = b->x[i];
   if (b->n == 0) { for (uint8_t k = 0; k < N_L; k++) b->x[k] = (raw_t)q; b->sum_l = (uint32_t)q * N_L; b->sum_s = q * N_S; }
   else { b->sum_l += q; b->sum_l -= old; }
@@ -60,7 +82,8 @@ static uint16_t beat_push(beat_t *b, uint16_t q) {
   int32_t y = (int32_t)((uint32_t)b->sum_s * N_L) - (int32_t)(b->sum_l * N_S); if (y < 0) y = -y;
   uint16_t v = (uint16_t)((((uint32_t)y << (11 - BEAT_BITS)) * 4) / (N_L * N_S));  // 1이 약 1.2마이크로볼트
   uint8_t j = b->j; b->sum_w += v; b->sum_w -= b->w[j]; b->w[j] = v; b->j = j + 1 == N_W ? 0 : j + 1;
-  uint16_t m = cap(b->sum_w * 4 / N_W);
+  m = cap(b->sum_w * 4 / N_W);
+#endif
   if (b->n < 65535U) b->n++; if (b->since < 60000U) b->since++; if (b->since_miss < 60000U) b->since_miss++; b->since_top++;
   if (b->n < MS(300)) return 0;
   if (b->n < MS(2300)) { if (m > b->spk) b->spk = m; b->npk = b->spk >> 3; if (b->n + 1 == MS(2300)) b->spk -= b->spk >> 2; b->since = 0; return 0; }  // 처음 2초는 높이만 익힌다

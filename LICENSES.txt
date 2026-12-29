@@ -6,7 +6,12 @@
    Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23):e215-e220 (2000).
    Open Data Commons Attribution License v1.0. https://opendatacommons.org/licenses/by/1-0/
    고친 것: 기록 여덟 개에서 첫 채널을 1분씩 잘라 냈다. 표의 수치는 48개 기록의 첫 채널에서 계산했다.
-2. 화면 글꼴 (SIL Open Font License 1.1)
+2. 전극 움직임 잡음 (data.js의 NOISE)
+   MIT-BIH Noise Stress Test Database 1.0.0. https://doi.org/10.13026/C2HS3T
+   Moody GB, Muldrow WE, Mark RG. A noise stress test for arrhythmia detectors. Computers in Cardiology 11:381-384 (1984).
+   Open Data Commons Attribution License v1.0
+   고친 것: em 기록의 첫 채널에서 1분을 잘라 세기를 맞췄다.
+3. 화면 글꼴 (SIL Open Font License 1.1)
    fonts/Body-*.woff2: IBM Corp.의 한글 글꼴에서 쓰는 글자만 남기고 이름을 바꾼 것
    Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
